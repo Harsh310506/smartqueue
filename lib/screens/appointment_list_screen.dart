@@ -10,36 +10,47 @@ class AppointmentListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appointments = ref.watch(appointmentProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Appointments'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchFilterScreen()));
-            },
-          )
-        ],
-      ),
-      body: appointments.isEmpty
-          ? const Center(child: Text('No appointments yet.'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: appointments.length,
-              itemBuilder: (context, index) {
-                final appt = appointments[index];
-
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text('${appt.serviceType} - ${appt.timeSlot}'),
-                    subtitle: Text('${appt.date.toLocal().toString().split(' ')[0]} - ${appt.name}'),
-                    trailing: Text(appt.status, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                );
-              },
-            ),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.search),
+                label: const Text('Search'),
+                onPressed: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchFilterScreen()));
+                },
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: appointments.isEmpty
+              ? const Center(child: Text('No history found.'))
+              : ListView.separated(
+                  itemCount: appointments.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final appt = appointments[index];
+                    return ListTile(
+                      leading: const Icon(Icons.history),
+                      title: Text('${appt.date.toLocal().toString().split(' ')[0]} - ${appt.serviceType}'),
+                      subtitle: Text(appt.name),
+                      trailing: Text(
+                        appt.status,
+                        style: TextStyle(
+                          color: appt.status == 'Completed' ? Colors.green : Colors.black87,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }

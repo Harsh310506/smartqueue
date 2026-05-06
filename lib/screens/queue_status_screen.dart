@@ -10,62 +10,54 @@ class QueueStatusScreen extends ConsumerWidget {
     final currentlyServing = ref.watch(currentServingProvider);
     final allToday = ref.watch(todayAppointmentsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Live Queue'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              color: Theme.of(context).primaryColor,
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  children: [
-                    const Text('Now Serving', style: TextStyle(color: Colors.white, fontSize: 16)),
-                    const SizedBox(height: 8),
-                    Text(
-                      currentlyServing != null ? 'Token #${currentlyServing.queuePosition}' : '-',
-                      style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      currentlyServing != null ? currentlyServing.serviceType : 'Queue is empty',
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                    ),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey.shade400),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('NOW SERVING:', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  currentlyServing != null ? 'Token ${currentlyServing.queuePosition}' : 'None',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.deepPurple),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 24),
-            const Text('Up Next', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                itemCount: allToday.length,
-                itemBuilder: (context, index) {
-                  final appt = allToday[index];
-                  if (appt.status == 'Completed' || appt.status == 'Cancelled') return const SizedBox.shrink();
-
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        child: Text('${appt.queuePosition}'),
+          ),
+          const SizedBox(height: 20),
+          const Text('Waiting List', style: TextStyle(fontWeight: FontWeight.bold, decoration: TextDecoration.underline)),
+          const SizedBox(height: 10),
+          Expanded(
+            child: SingleChildScrollView(
+              child: DataTable(
+                columns: const [
+                  DataColumn(label: Text('Token')),
+                  DataColumn(label: Text('Name')),
+                  DataColumn(label: Text('Status')),
+                ],
+                rows: allToday
+                    .where((a) => a.status != 'Completed' && a.status != 'Cancelled')
+                    .map(
+                      (appt) => DataRow(
+                        cells: [
+                          DataCell(Text('${appt.queuePosition}')),
+                          DataCell(Text(appt.name)),
+                          DataCell(Text(appt.status)),
+                        ],
                       ),
-                      title: Text(appt.name),
-                      subtitle: Text('${appt.serviceType} \nStatus: ${appt.status}'),
-                      isThreeLine: true,
-                    ),
-                  );
-                },
+                    )
+                    .toList(),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -9,96 +9,75 @@ class AdminDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final todayAppts = ref.watch(todayAppointmentsProvider);
     
-    final totalCount = todayAppts.length;
     final waitingCount = todayAppts.where((a) => a.status == 'Scheduled').length;
     final doneCount = todayAppts.where((a) => a.status == 'Completed').length;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(child: _buildStatCard('Total\nAppts', '$totalCount', Icons.list, Colors.blue)),
-                const SizedBox(width: 16),
-                Expanded(child: _buildStatCard('Waiting', '$waitingCount', Icons.hourglass_empty, Colors.orange)),
-                const SizedBox(width: 16),
-                Expanded(child: _buildStatCard('Done', '$doneCount', Icons.check_circle, Colors.green)),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Queue Management', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    ref.read(appointmentProvider.notifier).moveQueueForward(DateTime.now());
-                  },
-                  icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Move Queue'),
-                )
-              ],
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: todayAppts.isEmpty 
-                ? const Center(child: Text('No appointments today'))
-                : ListView.builder(
-                itemCount: todayAppts.length,
-                itemBuilder: (context, index) {
-                  final appt = todayAppts[index];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: appt.status == 'In Progress' ? Colors.blue : Colors.grey.shade300,
-                        foregroundColor: appt.status == 'In Progress' ? Colors.white : Colors.black,
-                        child: Text('${appt.queuePosition}'),
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildStatBox('Waiting', waitingCount),
+              _buildStatBox('Completed', doneCount),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              ref.read(appointmentProvider.notifier).moveQueueForward(DateTime.now());
+            },
+            child: const Text('Move Queue to Next Person'),
+          ),
+          const SizedBox(height: 20),
+          const Text('Today\'s Appointments:', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          Expanded(
+            child: todayAppts.isEmpty 
+              ? const Center(child: Text('No appointments today'))
+              : ListView.builder(
+              itemCount: todayAppts.length,
+              itemBuilder: (context, index) {
+                final appt = todayAppts[index];
+                return ListTile(
+                  title: Text(appt.name),
+                  subtitle: Text('${appt.serviceType} | Status: ${appt.status}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.check, color: Colors.green),
+                        onPressed: () => ref.read(appointmentProvider.notifier).updateStatus(appt.id, 'Completed'),
                       ),
-                      title: Text(appt.name),
-                      subtitle: Text('${appt.serviceType} - ${appt.status}'),
-                      trailing: PopupMenuButton<String>(
-                        onSelected: (value) {
-                          if (value == 'cancel') {
-                            ref.read(appointmentProvider.notifier).cancelAppointment(appt.id);
-                          } else {
-                            ref.read(appointmentProvider.notifier).updateStatus(appt.id, value);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(value: 'In Progress', child: Text('Mark In Progress')),
-                          const PopupMenuItem(value: 'Completed', child: Text('Mark Completed')),
-                          const PopupMenuItem(value: 'cancel', child: Text('Cancel Appointment')),
-                        ],
+                      IconButton(
+                        icon: const Icon(Icons.close, color: Colors.red),
+                        onPressed: () => ref.read(appointmentProvider.notifier).cancelAppointment(appt.id),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatCard(String title, String count, IconData icon, Color color) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 8),
-            Text(count, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
-          ],
-        ),
+  Widget _buildStatBox(String label, int count) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black26),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Text('$count', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          Text(label),
+        ],
       ),
     );
   }
