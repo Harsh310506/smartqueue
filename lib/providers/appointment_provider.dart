@@ -3,14 +3,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/appointment.dart';
 
-class AppointmentNotifier extends StateNotifier<List<Appointment>> {
-  AppointmentNotifier() : super([]) {
-    _loadAppointments();
-  }
-
-  void _loadAppointments() {
+class AppointmentNotifier extends Notifier<List<Appointment>> {
+  @override
+  List<Appointment> build() {
     final box = Hive.box<Appointment>('appointments');
-    state = box.values.toList();
+    return box.values.toList();
   }
 
   void _saveAppointments() {
@@ -88,7 +85,7 @@ class AppointmentNotifier extends StateNotifier<List<Appointment>> {
   }
 }
 
-final appointmentProvider = StateNotifierProvider<AppointmentNotifier, List<Appointment>>((ref) {
+final appointmentProvider = NotifierProvider<AppointmentNotifier, List<Appointment>>(() {
   return AppointmentNotifier();
 });
 
