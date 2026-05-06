@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/app_colors.dart';
-import '../models/appointment.dart';
+import '../providers/appointment_provider.dart';
+import 'search_filter_screen.dart';
 
-class AppointmentListScreen extends StatelessWidget {
+class AppointmentListScreen extends ConsumerWidget {
   const AppointmentListScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    // Placeholder data
-    final appointments = [
-      Appointment(id: '1', name: 'John Doe', serviceType: 'Dental', date: DateTime.now(), timeSlot: '10:00 AM', status: 'Scheduled'),
-      Appointment(id: '2', name: 'Jane Smith', serviceType: 'Eye Exam', date: DateTime.now(), timeSlot: '11:00 AM', status: 'Completed'),
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appointments = ref.watch(appointmentProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -23,32 +21,36 @@ class AppointmentListScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.primary),
             onPressed: () {
-              // Navigate to search screen
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchFilterScreen()));
             },
           )
         ],
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: appointments.length,
-        itemBuilder: (context, index) {
-          final appt = appointments[index];
-          final isCompleted = appt.status == 'Completed';
-          return Card(
-            margin: const EdgeInsets.only(bottom: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              title: Text('${appt.serviceType} - ${appt.timeSlot}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text(appt.date.toLocal().toString().split(' ')[0]),
-              trailing: Chip(
-                label: Text(appt.status, style: TextStyle(color: isCompleted ? Colors.white : AppColors.primary)),
-                backgroundColor: isCompleted ? AppColors.secondary : AppColors.primary.withOpacity(0.1),
-              ),
+      body: appointments.isEmpty
+          ? const Center(child: Text('No appointments yet.'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: appointments.length,
+              itemBuilder: (context, index) {
+                final appt = appointments[index];
+                final isCompleted = appt.status == 'Completed';
+                final isCancelled = appt.status == 'Cancelled';
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(16),
+                    title: Text('${appt.serviceType} - ${appt.timeSlot}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('${appt.date.toLocal().toString().split(' ')[0]} - ${appt.name}'),
+                    trailing: Chip(
+                      label: Text(appt.status, style: TextStyle(color: isCompleted || isCancelled ? Colors.white : AppColors.primary)),
+                      backgroundColor: isCompleted ? AppColors.secondary : isCancelled ? AppColors.error : AppColors.primary.withOpacity(0.1),
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

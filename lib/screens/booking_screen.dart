@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/app_colors.dart';
+import '../models/appointment.dart';
+import '../providers/appointment_provider.dart';
 
-class BookingScreen extends StatefulWidget {
+class BookingScreen extends ConsumerStatefulWidget {
   const BookingScreen({Key? key}) : super(key: key);
 
   @override
-  State<BookingScreen> createState() => _BookingScreenState();
+  ConsumerState<BookingScreen> createState() => _BookingScreenState();
 }
 
-class _BookingScreenState extends State<BookingScreen> {
+class _BookingScreenState extends ConsumerState<BookingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   String? _selectedService;
@@ -20,10 +23,29 @@ class _BookingScreenState extends State<BookingScreen> {
 
   void _bookAppointment() {
     if (_formKey.currentState!.validate() && _selectedDate != null && _selectedTimeSlot != null) {
-      // Logic handled in Phase 3
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Appointment Booked!')),
+      final appt = Appointment(
+        id: '', // Will be generated
+        name: _nameController.text,
+        serviceType: _selectedService!,
+        date: _selectedDate!,
+        timeSlot: _selectedTimeSlot!,
+        status: 'Scheduled',
       );
+
+      final result = ref.read(appointmentProvider.notifier).addAppointment(appt);
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result == 'Success' ? 'Appointment Booked!' : result)),
+      );
+
+      if (result == 'Success') {
+        _nameController.clear();
+        setState(() {
+          _selectedService = null;
+          _selectedDate = null;
+          _selectedTimeSlot = null;
+        });
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill all fields')),

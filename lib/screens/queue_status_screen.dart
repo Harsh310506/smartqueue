@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../utils/app_colors.dart';
+import '../providers/appointment_provider.dart';
 
-class QueueStatusScreen extends StatelessWidget {
+class QueueStatusScreen extends ConsumerWidget {
   const QueueStatusScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentlyServing = ref.watch(currentServingProvider);
+    final allToday = ref.watch(todayAppointmentsProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -27,35 +32,52 @@ class QueueStatusScreen extends StatelessWidget {
                   BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 10)),
                 ],
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Text('Now Serving', style: TextStyle(color: Colors.white70, fontSize: 18)),
-                  SizedBox(height: 8),
-                  Text('Token #42', style: TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 8),
-                  Text('Estimated Wait: 15 mins', style: TextStyle(color: Colors.white, fontSize: 16)),
+                  const Text('Now Serving', style: TextStyle(color: Colors.white70, fontSize: 18)),
+                  const SizedBox(height: 8),
+                  Text(
+                    currentlyServing != null ? 'Token #${currentlyServing.queuePosition}' : 'No one waiting',
+                    style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    currentlyServing != null ? currentlyServing.serviceType : 'Queue is empty',
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 32),
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text('Your Status', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+              child: Text('Up Next', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             ),
             const SizedBox(height: 16),
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              child: const ListTile(
-                contentPadding: EdgeInsets.all(16),
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.secondary,
-                  radius: 24,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
-                title: Text('Token #45', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                subtitle: Text('Queue Position: 3rd\nService: General Checkup'),
-                isThreeLine: true,
+            Expanded(
+              child: ListView.builder(
+                itemCount: allToday.length,
+                itemBuilder: (context, index) {
+                  final appt = allToday[index];
+                  if (appt.status == 'Completed' || appt.status == 'Cancelled') return const SizedBox.shrink();
+
+                  return Card(
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: CircleAvatar(
+                        backgroundColor: appt.status == 'In Progress' ? AppColors.secondary : AppColors.primary.withOpacity(0.2),
+                        radius: 24,
+                        child: Icon(Icons.person, color: appt.status == 'In Progress' ? Colors.white : AppColors.primary),
+                      ),
+                      title: Text('Token #${appt.queuePosition} - ${appt.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      subtitle: Text('Service: ${appt.serviceType}\nStatus: ${appt.status}'),
+                      isThreeLine: true,
+                    ),
+                  );
+                },
               ),
             ),
           ],
