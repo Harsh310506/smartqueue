@@ -71,7 +71,7 @@ class SmartQueueApp extends ConsumerWidget {
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           elevation: 0,
           shape: RoundedRectangleBorder(
             side: BorderSide(color: Colors.grey.shade300),
