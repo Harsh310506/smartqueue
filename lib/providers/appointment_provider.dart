@@ -1,13 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/appointment.dart';
 
 class AppointmentNotifier extends StateNotifier<List<Appointment>> {
-  AppointmentNotifier() : super([]);
+  AppointmentNotifier() : super([]) {
+    _loadAppointments();
+  }
 
-  // Load from local storage (Phase 4 integration)
-  void loadAppointments(List<Appointment> apps) {
-    state = apps;
+  void _loadAppointments() {
+    final box = Hive.box<Appointment>('appointments');
+    state = box.values.toList();
+  }
+
+  void _saveAppointments() {
+    final box = Hive.box<Appointment>('appointments');
+    box.clear();
+    box.addAll(state);
   }
 
   String addAppointment(Appointment appointment) {
@@ -36,6 +45,7 @@ class AppointmentNotifier extends StateNotifier<List<Appointment>> {
     );
 
     state = [...state, newAppt];
+    _saveAppointments();
     return 'Success';
   }
 
@@ -44,6 +54,7 @@ class AppointmentNotifier extends StateNotifier<List<Appointment>> {
       for (final appt in state)
         if (appt.id == id) appt.copyWith(status: newStatus) else appt
     ];
+    _saveAppointments();
   }
 
   void cancelAppointment(String id) {
