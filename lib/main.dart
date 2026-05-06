@@ -13,7 +13,6 @@ import 'models/appointment.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Hive in Phase 4 properly, but setting it up now
   await Hive.initFlutter();
   Hive.registerAdapter(AppointmentAdapter());
   await Hive.openBox<Appointment>('appointments');
@@ -53,7 +52,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 });
 
 class SmartQueueApp extends ConsumerWidget {
-  const SmartQueueApp({Key? key}) : super(key: key);
+  const SmartQueueApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,10 +61,28 @@ class SmartQueueApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Smart Queue',
       theme: ThemeData(
-        primaryColor: AppColors.primary,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        fontFamily: 'Inter',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          surface: AppColors.background,
+        ),
         useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        cardTheme: CardTheme(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+          filled: true,
+          fillColor: Colors.white,
+        ),
       ),
       routerConfig: router,
       debugShowCheckedModeBanner: false,

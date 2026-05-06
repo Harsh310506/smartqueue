@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../utils/app_colors.dart';
 import '../providers/appointment_provider.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
-  const AdminDashboardScreen({Key? key}) : super(key: key);
+  const AdminDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -15,11 +14,8 @@ class AdminDashboardScreen extends ConsumerWidget {
     final doneCount = todayAppts.where((a) => a.status == 'Completed').length;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Admin Dashboard', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        elevation: 0,
+        title: const Text('Admin Dashboard'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -27,11 +23,11 @@ class AdminDashboardScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _buildStatCard('Total\nAppts', '$totalCount', Icons.list)),
+                Expanded(child: _buildStatCard('Total\nAppts', '$totalCount', Icons.list, Colors.blue)),
                 const SizedBox(width: 16),
-                Expanded(child: _buildStatCard('Waiting', '$waitingCount', Icons.hourglass_empty, color: AppColors.accent)),
+                Expanded(child: _buildStatCard('Waiting', '$waitingCount', Icons.hourglass_empty, Colors.orange)),
                 const SizedBox(width: 16),
-                Expanded(child: _buildStatCard('Done', '$doneCount', Icons.check_circle, color: AppColors.secondary)),
+                Expanded(child: _buildStatCard('Done', '$doneCount', Icons.check_circle, Colors.green)),
               ],
             ),
             const SizedBox(height: 24),
@@ -45,7 +41,6 @@ class AdminDashboardScreen extends ConsumerWidget {
                   },
                   icon: const Icon(Icons.arrow_forward),
                   label: const Text('Move Queue'),
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                 )
               ],
             ),
@@ -58,14 +53,14 @@ class AdminDashboardScreen extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final appt = todayAppts[index];
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: appt.status == 'In Progress' ? AppColors.secondary : Colors.grey.shade300,
+                        backgroundColor: appt.status == 'In Progress' ? Colors.blue : Colors.grey.shade300,
+                        foregroundColor: appt.status == 'In Progress' ? Colors.white : Colors.black,
                         child: Text('${appt.queuePosition}'),
                       ),
-                      title: Text(appt.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      title: Text(appt.name),
                       subtitle: Text('${appt.serviceType} - ${appt.status}'),
                       trailing: PopupMenuButton<String>(
                         onSelected: (value) {
@@ -92,21 +87,18 @@ class AdminDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatCard(String title, String count, IconData icon, {Color color = AppColors.primary}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 32),
-          const SizedBox(height: 8),
-          Text(count, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        ],
+  Widget _buildStatCard(String title, String count, IconData icon, Color color) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 8),
+            Text(count, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
       ),
     );
   }
